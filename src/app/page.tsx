@@ -1,0 +1,573 @@
+"use client";
+
+import { useState, useEffect } from "react";
+
+/* ───────────────────── DATA ───────────────────── */
+
+type Category = "food" | "culture" | "active" | "nightlife" | "coffee";
+
+interface Activity {
+  time: string;
+  title: string;
+  emoji: string;
+  category: Category;
+  description: string;
+  links: { label: string; url: string }[];
+  note?: string;
+  price?: string;
+}
+
+interface DayData {
+  id: string;
+  label: string;
+  date: string;
+  subtitle: string;
+  emoji: string;
+  activities: Activity[];
+}
+
+const CATEGORY_COLORS: Record<Category, { border: string; bg: string; text: string }> = {
+  food: { border: "border-l-accent", bg: "bg-accent/10", text: "text-accent" },
+  culture: { border: "border-l-purple", bg: "bg-purple/10", text: "text-purple" },
+  active: { border: "border-l-teal", bg: "bg-teal/10", text: "text-teal" },
+  nightlife: { border: "border-l-navy", bg: "bg-navy/10", text: "text-navy" },
+  coffee: { border: "border-l-accent", bg: "bg-accent/10", text: "text-accent" },
+};
+
+const CATEGORY_LABELS: Record<Category, string> = {
+  food: "Food",
+  culture: "Culture",
+  active: "Active",
+  nightlife: "Nightlife",
+  coffee: "Coffee",
+};
+
+const days: DayData[] = [
+  {
+    id: "vrijdag",
+    label: "Vrijdag",
+    date: "27 maart",
+    subtitle: "Aankomst",
+    emoji: "🛬",
+    activities: [
+      {
+        time: "13:00",
+        title: "Lunch: Kapani Market / Lola",
+        emoji: "🍽️",
+        category: "food",
+        description:
+          "Duik meteen de lokale markt in. Verse koulouri, olijven, kaas van de kramen. Of ga zitten bij Lola — kleine traditionele ouzeri, seafood, ouzo. Geen toeristen.",
+        links: [
+          { label: "Kapani Market", url: "https://www.google.com/maps/search/Kapani+Market+Thessaloniki" },
+        ],
+      },
+      {
+        time: "14:30",
+        title: "White Tower → Arch of Galerius → Rotunda",
+        emoji: "🏛️",
+        category: "culture",
+        description:
+          "Wandel langs de Thermaic Gulf. White Tower €4 (off-season). Dan te voet naar het Arch of Galerius en de Rotunda — Romeins en Byzantijns in 1km.",
+        links: [
+          { label: "White Tower", url: "https://www.google.com/maps/search/White+Tower+Thessaloniki" },
+          { label: "Arch of Galerius", url: "https://www.google.com/maps/search/Arch+of+Galerius+Thessaloniki" },
+        ],
+      },
+      {
+        time: "16:30",
+        title: "Aristotelous Square",
+        emoji: "☕",
+        category: "coffee",
+        description:
+          "Koffie op het plein. Loop naar beneden richting waterfront. Het hart van de stad. Uitstekend voor mensen-kijken.",
+        links: [
+          { label: "Aristotelous Square", url: "https://www.google.com/maps/search/Aristotelous+Square+Thessaloniki" },
+        ],
+      },
+      {
+        time: "19:00",
+        title: "Diner: Mourga",
+        emoji: "🍽️",
+        category: "food",
+        description:
+          "Hét lokale adres dat iedereen noemt. Dagelijks wisselend menu — alleen seizoensgroenten en seafood. Creatieve Griekse keuken zonder opsmuk.",
+        links: [
+          { label: "Maps", url: "https://www.google.com/maps/search/Mourga+restaurant+Thessaloniki" },
+          { label: "Website", url: "https://www.mourga.gr" },
+        ],
+        note: "Reserveer vooraf",
+        price: "~€35-45pp",
+      },
+      {
+        time: "21:30",
+        title: "Valaoritou: bar hoppen",
+        emoji: "🍸",
+        category: "nightlife",
+        description:
+          "Start bij Gorilas (Ano Ladadika, world-class bartender, funky decor). Dan Vogatsikou 3 (pionier cocktailscene) of Les Amis (levendig terras, locals + studenten). Valaoritou is de creatieve hartslag.",
+        links: [
+          { label: "Gorilas", url: "https://www.google.com/maps/search/Gorilas+bar+Thessaloniki" },
+        ],
+      },
+      {
+        time: "00:00",
+        title: "Club: Eightball of Mylos",
+        emoji: "🎵",
+        category: "nightlife",
+        description:
+          "Eightball Club (Valaoritou, rock/indie/electronic, underground local crowd) of Mylos (industrieel complex, live music, art). Beide populair bij locals 25-35.",
+        links: [
+          { label: "Eightball", url: "https://www.google.com/maps/search/Eightball+Club+Thessaloniki" },
+          { label: "Mylos", url: "https://www.google.com/maps/search/Mylos+Thessaloniki" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "zaterdag",
+    label: "Zaterdag",
+    date: "28 maart",
+    subtitle: "Ano Poli & Seih Sou",
+    emoji: "🌲",
+    activities: [
+      {
+        time: "09:30",
+        title: "Ontbijt: bougatsa",
+        emoji: "☕",
+        category: "food",
+        description:
+          "Bougatsa (warme filodeeg met room of kaas) is hét Thessaloniki-ontbijt. Vraag je hotel naar de dichtstbijzijnde bakker. Eet op een bankje bij het water.",
+        links: [],
+      },
+      {
+        time: "10:30",
+        title: "Seih Sou Forest hike",
+        emoji: "🏃",
+        category: "active",
+        description:
+          "Stadsboswandeling 15 min van centrum, met panoramisch uitzicht. Start: Perraivou Street, Ano Toumpa. Meerdere trails, ca. 2 uur. Perfect voor de CrossFitters onder ons.",
+        links: [
+          { label: "Startpunt", url: "https://www.google.com/maps/search/Seih+Sou+Forest+Thessaloniki" },
+        ],
+      },
+      {
+        time: "13:00",
+        title: "Lunch: Ouzeri in Ano Poli",
+        emoji: "🍽️",
+        category: "food",
+        description:
+          "Na de hike loop je omhoog Ano Poli in. Zoek een kleine ouzeri in de Tsinari-buurt (rond Trigoniou Tower) — seafood meze met tsipouro. Verdwaal de steegjes in.",
+        links: [
+          { label: "Trigoniou Tower", url: "https://www.google.com/maps/search/Trigoniou+Tower+Thessaloniki" },
+        ],
+      },
+      {
+        time: "15:00",
+        title: "Byzantijnse muren + Heptapyrgion",
+        emoji: "🏛️",
+        category: "culture",
+        description:
+          "Loop langs de Byzantijnse stadsmuren (4e eeuw) naar het Heptapyrgion. Het beste stadspanorama van Thessaloniki. Ottomaanse steegjes, traditionele architectuur. Geen bus — gewoon lopen en dwalen.",
+        links: [
+          { label: "Heptapyrgion", url: "https://www.google.com/maps/search/Heptapyrgion+Thessaloniki" },
+        ],
+      },
+      {
+        time: "17:00",
+        title: "Museum of Contemporary Art + Modiano Market",
+        emoji: "🏛️",
+        category: "culture",
+        description:
+          "State Museum of Contemporary Art (lokale scène). Daarna Modiano Market — spices, kazen, verse vis. 's Avonds barsfeer. Een glas wijn ter plekke.",
+        links: [
+          { label: "Modiano Market", url: "https://www.google.com/maps/search/Modiano+Market+Thessaloniki" },
+          { label: "Museum", url: "https://www.google.com/maps/search/State+Museum+Contemporary+Art+Thessaloniki" },
+        ],
+      },
+      {
+        time: "19:30",
+        title: "Diner: Mezen",
+        emoji: "🍽️",
+        category: "food",
+        description:
+          "Volos-stijl tsipouradiko dat meze cultuur in Thessaloniki herdefinieerde. Kleine gerechten blijven komen: octopus, rode mul, tarama, zeevruchten — tot je stopt. Casual, communaal, lokaal geliefd.",
+        links: [
+          { label: "Maps", url: "https://www.google.com/maps/search/Mezen+Thessaloniki" },
+        ],
+        note: "Reserveer vooraf",
+        price: "~€35-45pp incl. tsipouro",
+      },
+      {
+        time: "22:00",
+        title: "Ladadika: rebetiko + club",
+        emoji: "🎵",
+        category: "nightlife",
+        description:
+          "Start in Ladadika voor cobblestone sfeer. Cafe Balkan (rebetiko — traditionele Griekse stadsmuziek, ouzo, zeer lokaal) of Barbarossa Bar (speakeasy, vinyl nights, live blues). Later naar Markiz (house/electronic) als de energie er nog is.",
+        links: [
+          { label: "Cafe Balkan", url: "https://www.google.com/maps/search/Cafe+Balkan+Thessaloniki" },
+          { label: "Ladadika", url: "https://www.google.com/maps/search/Ladadika+Thessaloniki" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "zondag",
+    label: "Zondag",
+    date: "29 maart",
+    subtitle: "Waterfront & Kalamaria",
+    emoji: "🌊",
+    activities: [
+      {
+        time: "10:00",
+        title: "Waterfront fietsen of lopen",
+        emoji: "🏃",
+        category: "active",
+        description:
+          "Huur fietsen of loop. De promenade is 3+ km vlak langs de Thermaic Gulf. White Tower richting Kalamaria. Lokale zondagssfeer, zeelucht, Griekse koffie onderweg.",
+        links: [
+          { label: "White Tower", url: "https://www.google.com/maps/search/White+Tower+Thessaloniki" },
+        ],
+      },
+      {
+        time: "12:00",
+        title: "Late lunch: Halaro (Kalamaria)",
+        emoji: "🍽️",
+        category: "food",
+        description:
+          "Familietaverna ver van toeristen, klassieke Griekse keuken. Kies je eigen vis bij de toog — grillé op bestelling. Mosselen saganaki verplicht proberen.",
+        links: [
+          { label: "Maps", url: "https://www.google.com/maps/search/Halaro+restaurant+Kalamaria+Thessaloniki" },
+        ],
+        price: "~€30-40pp",
+      },
+      {
+        time: "14:30",
+        title: "Archeologisch Museum of Jewish Museum",
+        emoji: "🏛️",
+        category: "culture",
+        description:
+          "Archeologisch Museum (2-3 uur, €8 — Macedonisch goud, Alexanderperiode — indrukwekkend) of het kleinere Jewish Museum (Sefardische gemeenschap Thessaloniki). Kies op basis van energie.",
+        links: [
+          { label: "Archeologisch", url: "https://www.google.com/maps/search/Archaeological+Museum+Thessaloniki" },
+          { label: "Jewish Museum", url: "https://www.google.com/maps/search/Jewish+Museum+Thessaloniki" },
+        ],
+      },
+      {
+        time: "17:00",
+        title: "Afsluiter: Charoupi",
+        emoji: "🍽️",
+        category: "food",
+        description:
+          "Kretenzische keuken in Ladadika. MasterChef-jury chef. Dakos, varkensvlees met honing en rozemarijn, Kretenzische wijnen. Perfect afsluiter.",
+        links: [
+          { label: "Maps", url: "https://www.google.com/maps/search/Charoupi+restaurant+Thessaloniki" },
+        ],
+        note: "Reserveer vooraf",
+        price: "~€40-55pp",
+      },
+    ],
+  },
+];
+
+interface TipSection {
+  title: string;
+  emoji: string;
+  content: string;
+}
+
+const tips: TipSection[] = [
+  {
+    title: "Taxi & Transport",
+    emoji: "🚕",
+    content:
+      "FREE NOW is de #1 taxi-app in Thessaloniki (vroeger: Beat). Download voor vertrek. Werkt zoals Uber — real-time tracking, betalen via app. Uber werkt ook maar FREE NOW heeft meer drivers lokaal. Bolt werkt NIET in Griekenland.\n\n• Taxi op de meter — zeg altijd \"on the meter\"\n• Ronden af naar boven, geen percentage nodig\n• Ladadika ↔ Ano Poli: ca. €5-7\n• Nachttarief geldt vanaf middernacht",
+  },
+  {
+    title: "Geld & Betalen",
+    emoji: "💶",
+    content:
+      "Meeste restaurants en bars accepteren pin, maar neem altijd wat cash mee. Kleine tavernas en marktkramen: cash preferred.\n\n• Fooi: niet verplicht, maar gewaardeerd. Rond af of laat 5-10% achter\n• Zeg \"keep the change\" — dat is helemaal prima\n• ATM's overal beschikbaar in het centrum",
+  },
+  {
+    title: "Drinken als een local",
+    emoji: "🥂",
+    content:
+      "Tsipouro: de lokale sterkedrank (destillaat van druiven, als grappa maar sterker). Altijd met ijs, nooit puur. Wordt standaard met meze geserveerd.\n\nOuzo: nationale trots, anijssmaak. Wordt troebel wit met water — dat hoort zo.\n\nYiamas! (Γεια μας) = Proost. Altijd oogcontact bij het klinken.\n\nJe krijgt bijna altijd iets gratis aan het einde — een shotje, een dessertje. Dat is Griekse gastvrijheid (philoxenia). Accepteer altijd.\n\nGriekenland eet laat. Restaurants kalm voor 21:00, vol na 22:00.",
+  },
+  {
+    title: "Weer & Kleding",
+    emoji: "🌡️",
+    content:
+      "Eind maart: 10-15°C overdag, 's avonds 7-10°C. Overdag aangenaam voor wandelen en fietsen. 's Avonds een lichte jas meenemen voor het waterfront — het kan waaien.\n\nKleding: smart casual werkt overal. De clubscene is niet te formeel — jeans en een goed shirt is prima.",
+  },
+  {
+    title: "Handige apps",
+    emoji: "📱",
+    content:
+      "• FREE NOW — taxi (download voor vertrek)\n• Google Maps — werkt perfect, ook offline te downloaden\n• Google Translate — camera-functie voor Griekse menus\n• Uber — als backup voor FREE NOW",
+  },
+  {
+    title: "Paar woorden Grieks",
+    emoji: "🗣️",
+    content:
+      "• Γεια σου (Yia sou) — Hoi / Dag\n• Ευχαριστώ (Efharistó) — Dank je\n• Παρακαλώ (Parakaló) — Graag gedaan / Alsjeblieft\n• Μία μπύρα παρακαλώ (Mia bira parakaló) — Eén bier graag\n• Τον λογαριασμό παρακαλώ (Ton logariasmó parakaló) — De rekening graag\n\nLocals vinden het geweldig als je het probeert, zelfs als het fout gaat.",
+  },
+  {
+    title: "Reserveringen — doe dit nu",
+    emoji: "⚠️",
+    content:
+      "Drie restaurants MOETEN van tevoren gereserveerd worden:\n\n1. Mourga — vrijdagavond (dagmenu, weinig tafels)\n2. Mezen — zaterdagavond (populairste tsipouradiko in de stad)\n3. Charoupi — zondagavond (kleine zaak, vol in het weekend)",
+  },
+  {
+    title: "Fun facts over Thessaloniki",
+    emoji: "💡",
+    content:
+      "• Thessaloniki is de food capital van Griekenland — Atheners komen hier speciaal voor eten\n• De stad heeft meer dan 2.300 jaar geschiedenis — opgericht in 315 v.Chr. door Kassander van Macedonië\n• Bougatsa bestaat alleen écht goed in Thessaloniki\n• De metro is zo recent (2023) dat er bij het graven Byzantijnse vondsten opdoken — te zien in Venizelos metrostation\n• Griekenland heeft meer dan 250 zonnige dagen per jaar\n• De palmopenhandgebaar (open hand richting iemand duwen) is een zwaar beledigend gebaar in Griekenland. Vermijd dit.",
+  },
+];
+
+/* ───────────────────── COMPONENTS ───────────────────── */
+
+function PillBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-sm font-medium shadow-sm border border-muted/20">
+      {children}
+    </span>
+  );
+}
+
+function CategoryPill({ category }: { category: Category }) {
+  const c = CATEGORY_COLORS[category];
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${c.bg} ${c.text}`}>
+      {CATEGORY_LABELS[category]}
+    </span>
+  );
+}
+
+function ActivityCard({ activity, isLast }: { activity: Activity; isLast: boolean }) {
+  const c = CATEGORY_COLORS[activity.category];
+  return (
+    <div className="relative pl-8 pb-8">
+      {/* timeline */}
+      {!isLast && (
+        <div className="absolute left-[11px] top-8 bottom-0 w-px bg-muted/30" />
+      )}
+      <div className="absolute left-0 top-1 h-6 w-6 rounded-full bg-card border-2 border-muted/40 flex items-center justify-center text-xs">
+        {activity.emoji}
+      </div>
+
+      <div className={`bg-card rounded-xl shadow-sm border border-muted/10 border-l-4 ${c.border} overflow-hidden`}>
+        <div className="p-4">
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
+            <span className="font-mono text-xs font-medium text-muted bg-bg px-2 py-0.5 rounded">
+              {activity.time}
+            </span>
+            <CategoryPill category={activity.category} />
+            {activity.price && (
+              <span className="text-xs text-muted">{activity.price}</span>
+            )}
+          </div>
+
+          <h3 className="font-serif text-lg font-semibold mb-2">
+            {activity.emoji} {activity.title}
+          </h3>
+
+          <p className="text-sm text-muted leading-relaxed mb-3">
+            {activity.description}
+          </p>
+
+          {activity.note && (
+            <div className="flex items-center gap-1.5 mb-3 text-sm font-medium text-accent">
+              <span>⚠️</span> {activity.note}
+            </div>
+          )}
+
+          {activity.links.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {activity.links.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-teal hover:text-teal/80 transition-colors bg-teal/5 rounded-full px-2.5 py-1"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DaySection({ day }: { day: DayData }) {
+  return (
+    <section id={day.id} className="scroll-mt-16 mb-12">
+      <div className="mb-6">
+        <span className="font-mono text-xs font-medium text-muted uppercase tracking-wider">
+          {day.date}
+        </span>
+        <h2 className="font-serif text-3xl font-bold mt-1">
+          {day.label}
+        </h2>
+        <p className="text-muted text-sm mt-1">
+          {day.emoji} {day.subtitle}
+        </p>
+      </div>
+
+      <div>
+        {day.activities.map((activity, i) => (
+          <ActivityCard
+            key={activity.time + activity.title}
+            activity={activity}
+            isLast={i === day.activities.length - 1}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Accordion({ tip }: { tip: TipSection }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border border-muted/15 rounded-xl overflow-hidden bg-card">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-bg/50 transition-colors"
+      >
+        <span className="font-medium text-sm">
+          {tip.emoji} {tip.title}
+        </span>
+        <svg
+          className={`w-4 h-4 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div
+        className={`grid transition-all duration-200 ease-in-out ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="px-4 pb-4 text-sm text-muted leading-relaxed whitespace-pre-line">
+            {tip.content}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StickyNav() {
+  const [active, setActive] = useState("vrijdag");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-80px 0px -70% 0px" }
+    );
+
+    for (const day of days) {
+      const el = document.getElementById(day.id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <nav className="sticky top-0 z-50 bg-bg/90 backdrop-blur-md border-b border-muted/15">
+      <div className="max-w-lg mx-auto flex">
+        {days.map((day) => (
+          <a
+            key={day.id}
+            href={`#${day.id}`}
+            className={`flex-1 text-center py-3 text-sm font-medium transition-colors relative ${
+              active === day.id
+                ? "text-accent"
+                : "text-muted hover:text-text"
+            }`}
+          >
+            {day.label}
+            {active === day.id && (
+              <span className="absolute bottom-0 left-1/4 right-1/4 h-0.5 bg-accent rounded-full" />
+            )}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/* ───────────────────── PAGE ───────────────────── */
+
+export default function Home() {
+  return (
+    <>
+      <StickyNav />
+
+      <main className="max-w-lg mx-auto px-5 py-8">
+        {/* Header */}
+        <header className="mb-8 text-center">
+          <h1 className="font-serif text-4xl font-bold leading-tight mb-2">
+            Thessaloniki
+          </h1>
+          <p className="text-muted text-sm mb-5">
+            Weekend trip — 5 vrienden — maart 2026
+          </p>
+
+          {/* Practical info pills */}
+          <div className="flex flex-wrap justify-center gap-2">
+            <PillBadge>📅 27–29 maart 2026</PillBadge>
+            <PillBadge>👥 5 vrienden</PillBadge>
+            <PillBadge>🌡️ ~12°C</PillBadge>
+            <PillBadge>✈️ SKG Airport</PillBadge>
+            <PillBadge>💶 ~€250-350pp</PillBadge>
+          </div>
+        </header>
+
+        {/* Day sections */}
+        {days.map((day) => (
+          <DaySection key={day.id} day={day} />
+        ))}
+
+        {/* Tips & Info */}
+        <section className="mb-12">
+          <h2 className="font-serif text-2xl font-bold mb-4">Tips & Info</h2>
+          <div className="space-y-2">
+            {tips.map((tip) => (
+              <Accordion key={tip.title} tip={tip} />
+            ))}
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="text-center text-xs text-muted py-8 border-t border-muted/15">
+          <p>Gemaakt met ❤️ voor het weekend in Thessaloniki</p>
+          <p className="mt-1">Γεια μας! 🇬🇷</p>
+        </footer>
+      </main>
+    </>
+  );
+}
