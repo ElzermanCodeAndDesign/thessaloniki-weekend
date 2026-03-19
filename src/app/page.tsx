@@ -828,9 +828,205 @@ function HistoryModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+function OlympusModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  const locations = [
+    {
+      emoji: "🏘️",
+      name: "Litochoro",
+      height: "293m",
+      description: "Pittoresk bergdorp, basis voor alle hikkers. Smalle straatjes, tavernas, uitzicht op de Thermaic Gulf én de besneeuwde toppen.",
+      myth: "De naam betekent letterlijk \"Plaats van de Goden\" (lito van theos = god, choro = plaats). Vermoedelijk lag hier in de oudheid een heiligdom voor reizigers die de berg wilden beklimmen.",
+    },
+    {
+      emoji: "🌊",
+      name: "Enipeas Gorge",
+      height: "vanaf 400m",
+      description: "Diepe kloof met de Enipeas rivier, zeven houten bruggen, watervallen, steile rotswanden. In maart extra spectaculair met sneeuw op de randen.",
+      myth: "Poseidon werd verliefd op de nimf Tyro, die zelf verliefd was op de riviergod Enipeas. Om haar te verleiden nam Poseidon de gedaante van Enipeas aan — hun ontmoeting in deze gorge resulteerde in de tweelingen Pelias en Neleus. Het verhaal staat in Homerus' Odyssee, Boek XI.",
+    },
+    {
+      emoji: "⛪",
+      name: "Agios Dionysios Klooster",
+      height: "900m",
+      description: "Gebouwd in 1542 in de rotswand — een van de mooiste kloosterlocaties van Griekenland. Verwoest door de Nazi's in 1943, herbouwd. Open april–oktober (in maart mogelijk gesloten).",
+      myth: "Vernoemd naar de heilige Dionysios, maar Dionysus — god van wijn en extase — had sterke banden met deze bergstreek. Zijn volgelingen, de Maenaden, hielden rituele ceremonies op precies dit soort beboste berghellingen.",
+    },
+    {
+      emoji: "🅿️",
+      name: "Prionia",
+      height: "1100m",
+      description: "Hoogste punt bereikbaar met de auto. Hier begint de echte berg. Gratis parkeerplaats, café-restaurant open het hele jaar, bronwater. In maart: eerste sneeuw.",
+      myth: "De oude Grieken geloofden dat de goden de berg bewust in wolken hulden om menselijke blikken te weren — Prionia is het punt waar die wolken beginnen.",
+    },
+    {
+      emoji: "🏠",
+      name: "Spilios Agapitos Refuge",
+      height: "2100m",
+      description: "Drie uur lopen vanaf Prionia. Boomgrens voorbij. Rotsige alpiene omgeving, panoramisch uitzicht over de Egeïsche Zee en Thessaloniki. In maart gesloten als slaapplaats, maar het pad is beloopbaar.",
+      myth: "Het Museon Plateau vlakbij is vernoemd naar de negen Muzen — godinnen van kunst, poëzie en wetenschap, dochters van Zeus en Mnemosyne (Geheugen). Hesiodus roept ze aan aan het begin van de Theogonia.",
+    },
+    {
+      emoji: "👑",
+      name: "Stefani",
+      height: "2902m",
+      subtitle: "Troon van Zeus",
+      description: "De op-één-na hoogste top. De brede, vlakke rotskam heeft de vorm van een troon. Technisch en gevaarlijk — niet zonder gids.",
+      myth: "Zetel van waaruit Zeus zijn oordelen velde. Hesiodus beschrijft in de Theogonia hoe Zeus hier de Titanen versloeg in de Titanomachy — de kosmische oorlog van tien jaar die bepaalde wie de wereld zou regeren.",
+    },
+    {
+      emoji: "⚡",
+      name: "Mytikas",
+      height: "2918m",
+      subtitle: "Top van Griekenland",
+      description: "De hoogste top, thuisbasis van Zeus. Technisch scrambling, sneeuw en ijs tot juni. Alleen voor ervaren bergwandelaars met de juiste uitrusting.",
+      myth: "De naam betekent \"neus\". Dit was de letterlijke troon van Zeus en woonplaats van de twaalf Olympische goden. Homerus beschrijft in de Ilias hoe Zeus vanaf hier de Trojaanse oorlog observeerde. De goden leefden in gouden paleizen boven de wolken, aten ambrosia en dronken nectar. Anders dan Troje of Delphi is er nooit een tempel of opgraving geweest — de berg zelf ís het heiligdom.",
+    },
+  ];
+
+  const schedule = [
+    { time: "06:30", emoji: "🚗", title: "Vertrek Thessaloniki", desc: "Huurwagen, 90 min via A1 snelweg richting Litochoro." },
+    { time: "08:00", emoji: "☕", title: "Litochoro — ontbijt", desc: "Koffie en bougatsa in het dorp. Bakkers zijn vroeg open." },
+    { time: "08:30", emoji: "🏔️", title: "Doorrijden naar Prionia", desc: "18 km bergopwaarts, 30 min rijden door spectaculair bos. Gratis parkeren." },
+    { time: "09:00", emoji: "🥾", title: "Hike — kies je niveau", desc: "" },
+    { time: "12:00", emoji: "🍽️", title: "Lunch bij Prionia restaurant", desc: "Open het hele jaar. Grieks eten op 1100m hoogte." },
+    { time: "12:30", emoji: "🚗", title: "Terug naar beneden", desc: "Litochoro → A1 snelweg." },
+    { time: "14:30", emoji: "🏙️", title: "Terug in Thessaloniki", desc: "Museum + Charoupi om 17:00 blijft haalbaar." },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-bg rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl animate-slide-up">
+        {/* header */}
+        <div className="sticky top-0 bg-bg/95 backdrop-blur-md z-10 flex items-center justify-between px-5 py-4 border-b border-muted/15">
+          <h2 className="font-serif text-xl font-bold">🏔️ Mount Olympus</h2>
+          <button
+            onClick={onClose}
+            className="h-8 w-8 flex items-center justify-center rounded-full bg-muted/10 hover:bg-muted/20 transition-colors text-muted"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="px-5 py-5 space-y-0">
+          {/* SECTION 1 — vertical height timeline */}
+          <h3 className="font-serif text-lg font-bold mb-5">Berg van de Goden</h3>
+
+          <div className="relative">
+            {/* vertical line */}
+            <div className="absolute left-[23px] top-4 bottom-4 w-px bg-gradient-to-b from-teal via-accent to-accent/60" />
+
+            {locations.map((loc, i) => (
+              <div key={loc.name} className="relative pl-14 pb-6">
+                {/* height badge on the line */}
+                <div className="absolute left-0 top-0 w-12 flex flex-col items-center">
+                  <span className="text-base z-10 bg-bg">{loc.emoji}</span>
+                  <span className="font-mono text-[10px] text-accent font-medium bg-bg px-1 z-10">
+                    {loc.height}
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="font-serif text-base font-semibold leading-tight">
+                    {loc.name}
+                  </h4>
+                  {loc.subtitle && (
+                    <span className="text-xs font-medium text-accent">{loc.subtitle}</span>
+                  )}
+                  <p className="text-sm text-muted leading-relaxed mt-1">
+                    {loc.description}
+                  </p>
+                  <p className="text-sm text-teal/80 leading-relaxed mt-1.5 italic">
+                    {loc.myth}
+                  </p>
+                </div>
+
+                {i < locations.length - 1 && <div className="h-2" />}
+              </div>
+            ))}
+          </div>
+
+          {/* divider between sections */}
+          <div className="py-4">
+            <hr className="border-muted/15" />
+          </div>
+
+          {/* SECTION 2 — day schedule */}
+          <div>
+            <h3 className="font-serif text-lg font-bold mb-2">Potentieel dagschema</h3>
+            <p className="text-xs text-muted italic mb-1">Zondagochtend optie</p>
+
+            <div className="bg-accent/5 border border-accent/15 rounded-lg px-3 py-2.5 mb-5">
+              <p className="text-sm text-accent leading-relaxed">
+                ⚠️ Dit schema is een optie als jullie vroeg willen vertrekken op zondag. Het vervangt de ochtend in Thessaloniki. Charoupi om 17:00 is nog haalbaar.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {schedule.map((s) => (
+                <div key={s.time} className="flex gap-3">
+                  <span className="font-mono text-xs text-muted bg-bg border border-muted/15 rounded px-1.5 py-0.5 shrink-0 h-fit mt-0.5">
+                    {s.time}
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">{s.emoji} {s.title}</p>
+                    {s.time === "09:00" ? (
+                      <div className="mt-2 space-y-2">
+                        <div className="bg-teal/5 border border-teal/15 rounded-lg px-3 py-2">
+                          <p className="text-xs font-medium text-teal mb-1">Optie A — Relaxed (2-3 uur)</p>
+                          <p className="text-sm text-muted leading-relaxed">Enipeas Gorge in — kloof, watervallen, zeven houten bruggen. Geen technische uitrusting nodig. Keer om wanneer je wil.</p>
+                        </div>
+                        <div className="bg-accent/5 border border-accent/15 rounded-lg px-3 py-2">
+                          <p className="text-xs font-medium text-accent mb-1">Optie B — Steviger (3-4 uur)</p>
+                          <p className="text-sm text-muted leading-relaxed">Prionia → richting Spilios Agapitos Refuge (2100m). Bos, sneeuwranden, uitzichten. Goede wandelschoenen vereist, laagjes kleding.</p>
+                        </div>
+                      </div>
+                    ) : s.desc ? (
+                      <p className="text-sm text-muted leading-relaxed">{s.desc}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* practical notes */}
+            <div className="mt-5 bg-muted/5 border border-muted/15 rounded-lg px-3 py-3">
+              <p className="text-xs font-medium text-muted mb-2">⚠️ Praktisch voor maart:</p>
+              <ul className="space-y-1">
+                {[
+                  "Boven 1500m: sneeuw aanwezig, temperatuur 5-10°C",
+                  "Prionia zelf: droog en beloopbaar, ~10°C",
+                  "Goede wandelschoenen sterk aanbevolen (geen sneakers)",
+                  "Controleer weersvoorspelling daags voor vertrek",
+                  "Summit (Mytikas) is in maart niet toegankelijk zonder technische uitrusting",
+                ].map((note, i) => (
+                  <li key={i} className="text-xs text-muted leading-relaxed flex gap-1.5">
+                    <span className="text-muted/40 shrink-0">•</span>
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="h-4" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StickyNav() {
   const [active, setActive] = useState("vrijdag");
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [olympusOpen, setOlympusOpen] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -874,14 +1070,22 @@ function StickyNav() {
           ))}
           <button
             onClick={() => setHistoryOpen(true)}
-            className="shrink-0 w-9 h-9 flex items-center justify-center text-muted hover:text-accent transition-colors mr-1"
+            className="shrink-0 w-8 h-9 flex items-center justify-center text-muted hover:text-accent transition-colors"
             title="Geschiedenis van Thessaloniki"
           >
-            <span className="text-base">🏛️</span>
+            <span className="text-sm">🏛️</span>
+          </button>
+          <button
+            onClick={() => setOlympusOpen(true)}
+            className="shrink-0 w-8 h-9 flex items-center justify-center text-muted hover:text-accent transition-colors mr-1"
+            title="Mount Olympus"
+          >
+            <span className="text-sm">🏔️</span>
           </button>
         </div>
       </nav>
       {historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}
+      {olympusOpen && <OlympusModal onClose={() => setOlympusOpen(false)} />}
     </>
   );
 }
