@@ -327,6 +327,76 @@ const tips: TipSection[] = [
   },
 ];
 
+const checklistItems = [
+  "Vluchten gecheckt en ingecheckt (check-in opent 24u voor vertrek)",
+  "FREE NOW app gedownload en account aangemaakt",
+  "Google Maps offline kaart Thessaloniki gedownload",
+  "Reservering Mourga (vrijdag 19:00)",
+  "Reservering Mezen (zaterdag 19:30)",
+  "Reservering Charoupi (zondag 17:00)",
+  "Euro's cash opgenomen (min. €50pp voor markten, taxi's, tips)",
+  "Google Translate app gedownload (camera-modus voor Griekse menus)",
+  "Weer-app gecheckt voor het weekend",
+  "Lichte jas ingepakt (waterfront kan waaien, 's avonds 7-10°C)",
+];
+
+interface Restaurant {
+  rank: number;
+  name: string;
+  description: string;
+  tag: string;
+  tagEmoji: string;
+  price: string;
+}
+
+const topRestaurants: Restaurant[] = [
+  {
+    rank: 1,
+    name: "Mourga",
+    description:
+      "Het meest geprezen lokale adres van de stad. Dagelijks wisselend menu, alleen seizoensproducten. Geen toeristen, wel wachtrij als je niet reserveert. De benchmark voor creatieve Griekse keuken in Thessaloniki.",
+    tag: "Seafood & groenten",
+    tagEmoji: "🍽️",
+    price: "~€35-45pp",
+  },
+  {
+    rank: 2,
+    name: "Mezen",
+    description:
+      "Volos-stijl tsipouradiko dat meze cultuur in de stad herdefinieerde. Gerechten blijven komen tot je stopt — octopus, mul, tarama. Communaal, lawaaierig, geliefd door locals.",
+    tag: "Meze & tsipouro",
+    tagEmoji: "🦑",
+    price: "~€35-45pp",
+  },
+  {
+    rank: 3,
+    name: "Charoupi",
+    description:
+      "Kretenzische keuken van een MasterChef-jurylid. Rustieke elegantie in Ladadika. Dakos, varkensvlees met honing, uitsluitend Kretenzische wijnen. Perfecte afsluiter van het weekend.",
+    tag: "Cretan",
+    tagEmoji: "🫒",
+    price: "~€40-55pp",
+  },
+  {
+    rank: 4,
+    name: "Halaro",
+    description:
+      "Familietaverna in Kalamaria, ver van de toeristen. Kies je eigen vis bij de toog, grillé op bestelling. Zo lokaal als het maar kan.",
+    tag: "Seafood",
+    tagEmoji: "🐟",
+    price: "~€30-40pp",
+  },
+  {
+    rank: 5,
+    name: "Lola",
+    description:
+      "Kleine traditionele ouzeri voor aankomstlunch. Verse seafood, ouzo, vriendelijk lokaal publiek. Geen reservering nodig, geen franje. Pure Thessaloniki-sfeer op je eerste uur in de stad.",
+    tag: "Ouzeri",
+    tagEmoji: "🐚",
+    price: "~€20-30pp",
+  },
+];
+
 /* ───────────────────── COMPONENTS ───────────────────── */
 
 function PillBadge({ children }: { children: React.ReactNode }) {
@@ -473,6 +543,123 @@ function Accordion({ tip }: { tip: TipSection }) {
   );
 }
 
+function ChecklistSection() {
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState<boolean[]>(() => {
+    if (typeof window === "undefined") return new Array(checklistItems.length).fill(false);
+    try {
+      const saved = localStorage.getItem("thess-checklist");
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return new Array(checklistItems.length).fill(false);
+  });
+
+  const toggle = (i: number) => {
+    const next = [...checked];
+    next[i] = !next[i];
+    setChecked(next);
+    try { localStorage.setItem("thess-checklist", JSON.stringify(next)); } catch {}
+  };
+
+  const done = checked.filter(Boolean).length;
+
+  return (
+    <div className="border border-muted/15 rounded-xl overflow-hidden bg-card">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-bg/50 transition-colors"
+      >
+        <span className="font-medium text-sm">
+          ✅ To-Do voor vertrek
+          <span className="ml-2 text-xs text-muted font-normal">
+            {done}/{checklistItems.length}
+          </span>
+        </span>
+        <svg
+          className={`w-4 h-4 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div
+        className={`grid transition-all duration-200 ease-in-out ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="px-4 pb-4 space-y-2">
+            {/* progress bar */}
+            <div className="h-1.5 rounded-full bg-muted/15 overflow-hidden mb-3">
+              <div
+                className="h-full bg-teal rounded-full transition-all duration-300"
+                style={{ width: `${(done / checklistItems.length) * 100}%` }}
+              />
+            </div>
+            {checklistItems.map((item, i) => (
+              <label
+                key={i}
+                className="flex items-start gap-3 cursor-pointer group"
+              >
+                <input
+                  type="checkbox"
+                  checked={checked[i]}
+                  onChange={() => toggle(i)}
+                  className="mt-0.5 h-4 w-4 rounded border-muted/40 text-teal accent-teal cursor-pointer shrink-0"
+                />
+                <span
+                  className={`text-sm leading-relaxed transition-colors ${
+                    checked[i] ? "text-muted line-through" : "text-text"
+                  }`}
+                >
+                  {item}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TopRestaurantsSection() {
+  return (
+    <section className="mb-12">
+      <h2 className="font-serif text-2xl font-bold mb-4">🏆 Top 5 Restaurants</h2>
+      <div className="space-y-3">
+        {topRestaurants.map((r) => (
+          <div
+            key={r.rank}
+            className="bg-card rounded-xl shadow-sm border border-muted/10 overflow-hidden flex"
+          >
+            <div className="flex items-center justify-center w-14 shrink-0 bg-accent/5">
+              <span className="font-serif text-2xl font-bold text-accent">
+                {r.rank}
+              </span>
+            </div>
+            <div className="p-4 flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <h3 className="font-serif text-base font-semibold">{r.name}</h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 text-accent text-xs font-medium px-2 py-0.5">
+                  {r.tagEmoji} {r.tag}
+                </span>
+              </div>
+              <p className="text-sm text-muted leading-relaxed mb-2">
+                {r.description}
+              </p>
+              <span className="text-xs font-medium text-muted">{r.price}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function StickyNav() {
   const [active, setActive] = useState("vrijdag");
 
@@ -552,10 +739,14 @@ export default function Home() {
           <DaySection key={day.id} day={day} />
         ))}
 
+        {/* Top 5 Restaurants */}
+        <TopRestaurantsSection />
+
         {/* Tips & Info */}
         <section className="mb-12">
           <h2 className="font-serif text-2xl font-bold mb-4">Tips & Info</h2>
           <div className="space-y-2">
+            <ChecklistSection />
             {tips.map((tip) => (
               <Accordion key={tip.title} tip={tip} />
             ))}
