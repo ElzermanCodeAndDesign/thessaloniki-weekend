@@ -660,8 +660,177 @@ function TopRestaurantsSection() {
   );
 }
 
+function HistoryModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  const sections = [
+    {
+      emoji: "🏛️",
+      title: "Stichting & Macedonisch tijdperk (315 v.Chr.)",
+      items: [
+        "Opgericht in 315 v.Chr. door Kassander van Macedonië",
+        "Vernoemd naar zijn vrouw Thessaloniki — halfzus van Alexander de Grote",
+        "Groeide snel uit tot de belangrijkste havenstad van Macedonië",
+        "Alexander de Grote zelf was hier nooit — hij stierf in 323 v.Chr., vóór de stichting",
+      ],
+    },
+    {
+      emoji: "⚔️",
+      title: "Romeins tijdperk (168 v.Chr. – 395 n.Chr.)",
+      items: [
+        "Rome veroverde Macedonië in 168 v.Chr.",
+        "Thessaloniki werd hoofdstad van de Romeinse provincie Macedonia",
+        "De Via Egnatia — de belangrijkste Romeinse weg — liep dwars door de stad (nog zichtbaar als Egnatia Street)",
+        "Keizer Galerius maakte de stad zijn residentie (~300 n.Chr.) — hij bouwde het Arch of Galerius en de Rotunda",
+        "Apostel Paulus bezocht de stad twee keer (~50 n.Chr.) en schreef zijn brieven aan de Thessalonicenzen",
+      ],
+    },
+    {
+      emoji: "✝️",
+      title: "Byzantijns tijdperk (395 – 1430)",
+      items: [
+        "Op-één-na belangrijkste stad van het Byzantijnse Rijk, direct na Constantinopel",
+        "Bijnaam: \"Symbasileuousa\" — mede-regerende stad",
+        "De Byzantijnse muren (nog intact in Ano Poli) stammen uit deze periode",
+        "Meerdere malen belegerd: door Goten, Arabieren, Bulgaren en Noormannen",
+        "Geboorteplaats van Cyrillus (~826 n.Chr.) — ontwikkelde het Cyrillisch alfabet, gebruikt door 250 miljoen mensen",
+      ],
+    },
+    {
+      emoji: "🕌",
+      title: "Ottomaans tijdperk (1430 – 1912)",
+      items: [
+        "In 1430 veroverd door het Ottomaanse Rijk onder Sultan Murad II",
+        "Kosmopolitische stad: Grieken, Turken, Joden en Bulgaren leefden naast elkaar",
+        "In 1492 kwamen tienduizenden Sefardische Joden aan, uitgewezen uit Spanje",
+        "Begin 20e eeuw was meer dan 50% van de bevolking Joods",
+        "Mustafa Kemal Atatürk — stichter van modern Turkije — werd geboren in Thessaloniki in 1881",
+      ],
+    },
+    {
+      emoji: "🇬🇷",
+      title: "Modern Grieks tijdperk (1912 – heden)",
+      items: [
+        "In 1912 bevrijd en toegevoegd aan Griekenland tijdens de Eerste Balkanoorlog",
+        "De grote brand van 1917 verwoestte de binnenstad — de brede boulevards zijn het resultaat",
+        "WOII: de Joodse gemeenschap van ~50.000 mensen werd bijna volledig gedeporteerd naar Auschwitz (1943)",
+        "Vandaag: ~1 miljoen inwoners, tweede stad van Griekenland",
+      ],
+    },
+  ];
+
+  const quickFacts = [
+    { emoji: "👥", text: "Bevolking: ~325.000 stad / ~1 miljoen regio" },
+    { emoji: "🎓", text: "~100.000 studenten — Aristoteles Universiteit is de grootste van de Balkans" },
+    { emoji: "✈️", text: "Makedonia Airport (SKG) — 20 min van centrum" },
+    { emoji: "🚇", text: "Metro geopend in 2023 na 16 jaar — Byzantijnse vondsten in Venizelos station" },
+    { emoji: "🌡️", text: "Warmer dan Amsterdam, koeler dan Athene" },
+    { emoji: "🏆", text: "Gastronomische hoofdstad van Griekenland" },
+    { emoji: "📽️", text: "Thessaloniki International Film Festival — grootste van de Balkans" },
+    { emoji: "⚽", text: "PAOK FC — fanatiekste supporters van Griekenland" },
+  ];
+
+  const nearby = [
+    { name: "Halkidiki", distance: "45 min", desc: "Schiereiland met kristalhelder water" },
+    { name: "Mount Olympus", distance: "90 min", desc: "Hoogste berg van Griekenland (2.918m), thuisbasis van de goden" },
+    { name: "Meteora", distance: "2,5 uur", desc: "Kloosters op rotspilaren, UNESCO Werelderfgoed" },
+    { name: "Pella", distance: "40 min", desc: "Geboorteplek van Alexander de Grote" },
+    { name: "Vergina", distance: "70 min", desc: "Koninklijke graven van de Macedonische koningen" },
+    { name: "Pozar Thermal Baths", distance: "1,5 uur", desc: "Natuurlijke warmwaterbronnen in de bergen" },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+      {/* backdrop */}
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      {/* sheet */}
+      <div className="relative bg-bg rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl animate-slide-up">
+        {/* header */}
+        <div className="sticky top-0 bg-bg/95 backdrop-blur-md z-10 flex items-center justify-between px-5 py-4 border-b border-muted/15">
+          <h2 className="font-serif text-xl font-bold">🏛️ Geschiedenis</h2>
+          <button
+            onClick={onClose}
+            className="h-8 w-8 flex items-center justify-center rounded-full bg-muted/10 hover:bg-muted/20 transition-colors text-muted"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="px-5 py-5 space-y-6">
+          {/* timeline sections */}
+          {sections.map((s) => (
+            <div key={s.title}>
+              <h3 className="font-serif text-base font-semibold mb-2">
+                {s.emoji} {s.title}
+              </h3>
+              <ul className="space-y-1.5">
+                {s.items.map((item, i) => (
+                  <li key={i} className="text-sm text-muted leading-relaxed flex gap-2">
+                    <span className="text-muted/40 shrink-0">•</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          {/* divider */}
+          <hr className="border-muted/15" />
+
+          {/* quick facts */}
+          <div>
+            <h3 className="font-serif text-base font-semibold mb-3">
+              📊 Thessaloniki nu — snelle feiten
+            </h3>
+            <div className="space-y-2">
+              {quickFacts.map((f, i) => (
+                <div key={i} className="flex gap-2 text-sm text-muted leading-relaxed">
+                  <span className="shrink-0">{f.emoji}</span>
+                  {f.text}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* divider */}
+          <hr className="border-muted/15" />
+
+          {/* nearby */}
+          <div>
+            <h3 className="font-serif text-base font-semibold mb-3">
+              🗺️ Omgeving — wat er dichtbij is
+            </h3>
+            <div className="space-y-2.5">
+              {nearby.map((n) => (
+                <div key={n.name} className="flex gap-3 items-start">
+                  <span className="font-mono text-xs text-accent bg-accent/10 rounded px-1.5 py-0.5 shrink-0 mt-0.5">
+                    {n.distance}
+                  </span>
+                  <div>
+                    <span className="text-sm font-medium">{n.name}</span>
+                    <p className="text-sm text-muted leading-relaxed">{n.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* bottom padding for safe area */}
+          <div className="h-4" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StickyNav() {
   const [active, setActive] = useState("vrijdag");
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -684,26 +853,36 @@ function StickyNav() {
   }, []);
 
   return (
-    <nav className="sticky top-0 z-50 bg-bg/90 backdrop-blur-md border-b border-muted/15">
-      <div className="max-w-lg mx-auto flex">
-        {days.map((day) => (
-          <a
-            key={day.id}
-            href={`#${day.id}`}
-            className={`flex-1 text-center py-3 text-sm font-medium transition-colors relative ${
-              active === day.id
-                ? "text-accent"
-                : "text-muted hover:text-text"
-            }`}
+    <>
+      <nav className="sticky top-0 z-50 bg-bg/90 backdrop-blur-md border-b border-muted/15">
+        <div className="max-w-lg mx-auto flex items-center">
+          {days.map((day) => (
+            <a
+              key={day.id}
+              href={`#${day.id}`}
+              className={`flex-1 text-center py-3 text-sm font-medium transition-colors relative ${
+                active === day.id
+                  ? "text-accent"
+                  : "text-muted hover:text-text"
+              }`}
+            >
+              {day.label}
+              {active === day.id && (
+                <span className="absolute bottom-0 left-1/4 right-1/4 h-0.5 bg-accent rounded-full" />
+              )}
+            </a>
+          ))}
+          <button
+            onClick={() => setHistoryOpen(true)}
+            className="shrink-0 w-9 h-9 flex items-center justify-center text-muted hover:text-accent transition-colors mr-1"
+            title="Geschiedenis van Thessaloniki"
           >
-            {day.label}
-            {active === day.id && (
-              <span className="absolute bottom-0 left-1/4 right-1/4 h-0.5 bg-accent rounded-full" />
-            )}
-          </a>
-        ))}
-      </div>
-    </nav>
+            <span className="text-base">🏛️</span>
+          </button>
+        </div>
+      </nav>
+      {historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}
+    </>
   );
 }
 
